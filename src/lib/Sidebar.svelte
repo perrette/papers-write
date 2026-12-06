@@ -225,6 +225,7 @@
     <FileTree
       {root}
       {colour}
+      outside={(node) => !OPENED.has(node.kind)}
       {files}
       {front}
       bind:open={folders}
