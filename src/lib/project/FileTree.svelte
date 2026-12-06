@@ -26,7 +26,7 @@
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { onMount, tick, untrack } from "svelte";
   import type { Node } from "./types";
-  import { FILE_ICONS, fileIcon } from "./fileIcons";
+  import { FILE_ICONS, fileIcon, fileKind } from "./fileIcons";
 
   let {
     root,
@@ -280,9 +280,9 @@
   </svg>
 {/snippet}
 
-<!-- a file's icon: its kind's (fileIcons.ts, Lucide's), outlined in the muted grey of the folders' icons, as large -->
+<!-- a file's icon: its kind's glyph (fileIcons.ts), in thin lines, a little smaller than a folder's filled icon -->
 {#snippet iconOf(name: string)}
-  <svg class="glyph file-glyph" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg class="glyph file-glyph" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     {@html FILE_ICONS[fileIcon(name)]}
   </svg>
 {/snippet}
@@ -363,6 +363,7 @@
     {:else}
       <button
         class="item"
+        class:quiet={fileKind(node.name)[1] === "quiet"}
         class:front={node.path === front}
         class:missing={node.missing}
         class:selected={selected === node.path}
@@ -518,6 +519,18 @@
   .glyph {
     flex: none;
     color: var(--muted);
+  }
+  /* files: their glyph's lines closer to the text's colour than the folders' grey; the files one neither edits nor
+     looks at (fileIcons.ts: configuration, logs, built files…) muted, name and glyph */
+  .file-glyph {
+    color: color-mix(in srgb, var(--fg) 62%, transparent);
+  }
+  .item.quiet .name {
+    color: var(--muted);
+  }
+  .item.quiet .file-glyph {
+    color: var(--muted);
+    opacity: 0.7;
   }
   .item.empty .name {
     color: var(--muted);

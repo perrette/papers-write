@@ -1,17 +1,18 @@
-// The icons of the file tree's files, one per kind of file, from Lucide (Markdown's excepted) (https://lucide.dev, ISC License,
-// Copyright (c) 2026 Lucide Icons and Contributors): their drawings, in a 24 × 24 box, stroked in the colour of the
-// text. Folders keep the app's own filled icon, so that they stand apart.
+// The icons of the file tree's files: a glyph per kind of file, with no page around it, in a 24 × 24 box, stroked in
+// the colour the tree gives it. Folders keep the app's own filled icon, so that files and folders stand apart. The
+// braces, the prompt, the gear, the box and the play mark are Lucide's (https://lucide.dev, ISC License, Copyright
+// (c) 2026 Lucide Icons and Contributors); the others are drawn here in the same lines.
 
 export type FileIcon =
-  | "writing"
-  | "text"
+  | "markdown"
+  | "lines"
   | "latex"
-  | "bib"
   | "pdf"
   | "image"
   | "code"
-  | "shell"
+  | "html"
   | "data"
+  | "shell"
   | "config"
   | "table"
   | "archive"
@@ -19,64 +20,98 @@ export type FileIcon =
   | "other";
 
 export const FILE_ICONS: Record<FileIcon, string> = {
-  // the Markdown mark (M and a down arrow in a frame, after Dustin Curtis's, CC0), drawn in Lucide's lines
-  writing: `<rect x="2" y="5" width="20" height="14" rx="2" /> <path d="M6 15V9l3 3 3-3v6" /> <path d="M17 9v6" /> <path d="m14.5 12.5 2.5 2.5 2.5-2.5" />`,
-  text: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />`, // file-text
-  latex: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M11 18h2" /> <path d="M12 12v6" /> <path d="M9 13v-.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v.5" />`, // file-type
-  bib: `<path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />`, // book-marked
-  pdf: `<path d="M20 10V8a2.4 2.4 0 0 0-.706-1.704l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.35" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M16 14a2 2 0 0 0-2 2" /> <path d="M16 22a2 2 0 0 1-2-2" /> <path d="M20 14a2 2 0 0 1 2 2" /> <path d="M20 22a2 2 0 0 0 2-2" />`, // file-scan
-  image: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <circle cx="10" cy="12" r="2" /> <path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22" />`, // file-image
-  code: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" />`, // file-code
-  shell: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="m8 16 2-2-2-2" /> <path d="M12 18h4" />`, // file-terminal
-  data: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1" /> <path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1" />`, // file-braces
-  config: `<path d="M15 8a1 1 0 0 1-1-1V2a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8z" /> <path d="M20 8v12a2 2 0 0 1-2 2h-4.182" /> <path d="m3.305 19.53.923-.382" /> <path d="M4 10.592V4a2 2 0 0 1 2-2h8" /> <path d="m4.228 16.852-.924-.383" /> <path d="m5.852 15.228-.383-.923" /> <path d="m5.852 20.772-.383.924" /> <path d="m8.148 15.228.383-.923" /> <path d="m8.53 21.696-.382-.924" /> <path d="m9.773 16.852.922-.383" /> <path d="m9.773 19.148.922.383" /> <circle cx="7" cy="18" r="3" />`, // file-cog
-  table: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M8 13h2" /> <path d="M14 13h2" /> <path d="M8 17h2" /> <path d="M14 17h2" />`, // file-spreadsheet
-  archive: `<path d="M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M8 12v-1" /> <path d="M8 18v-2" /> <path d="M8 7V6" /> <circle cx="8" cy="20" r="2" />`, // file-archive
-  media: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M15.033 13.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56v-4.704a.645.645 0 0 1 .967-.56z" />`, // file-video
-  other: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" />`, // file
+  // the Markdown mark (after Dustin Curtis's, CC0): M and a down arrow
+  markdown: `<path d="M2.5 17V7l4.25 4.5L11 7v10" /> <path d="M17.5 7v10" /> <path d="m14 13.5 3.5 3.5 3.5-3.5" />`,
+  // three lines of text: a text, a bibliography, a log
+  lines: `<path d="M4 7h16" /> <path d="M4 12h16" /> <path d="M4 17h10" />`,
+  // TeX's logo: T, a lowered E, X
+  latex: `<path d="M1.5 6.5h7" /> <path d="M5 6.5V16" /> <path d="M13.5 10H10v9h3.5" /> <path d="M10 14.5h3" /> <path d="m15 6.5 7 9.5" /> <path d="m22 6.5-7 9.5" />`,
+  // the letters PDF
+  pdf: `<path d="M2 18V7h3.25a2.75 2.75 0 0 1 0 5.5H2" /> <path d="M10 7v11h1.75c2 0 3.25-2.25 3.25-5.5S13.75 7 11.75 7z" /> <path d="M18 18V7h4.5" /> <path d="M18 12.5h3.75" />`,
+  // a hill and the sun
+  image: `<path d="m2.5 19 6-7 4.5 4.5 3-3 5.5 5.5" /> <circle cx="16.5" cy="7" r="2" />`,
+  // angle brackets; HTML's with a slash between
+  code: `<path d="m8 6-6 6 6 6" /> <path d="m16 6 6 6-6 6" />`,
+  html: `<path d="m7 6-5.5 6L7 18" /> <path d="m17 6 5.5 6-5.5 6" /> <path d="m14 4-4 16" />`,
+  // Lucide's braces
+  data: `<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" /> <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />`,
+  // Lucide's terminal: a prompt
+  shell: `<path d="M12 19h8" /> <path d="m4 17 6-6-6-6" />`,
+  // Lucide's settings: a gear
+  config: `<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" />`,
+  // a grid
+  table: `<path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 4v16" /> <path d="M15 4v16" />`,
+  // Lucide's package: a box
+  archive: `<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" />`,
+  // Lucide's play mark
+  media: `<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />`,
+  // anything else: a dot
+  other: `<circle cx="12" cy="12" r="2" />`,
 };
 
-const BY_EXTENSION: Record<string, FileIcon> = {};
-const kinds: [FileIcon, string][] = [
-  ["writing", "md markdown qmd rmd ipynb"],
-  ["text", "txt log rst org adoc"],
-  ["latex", "tex ltx cls sty bst dtx ins"],
-  ["bib", "bib bibtex ris"],
-  ["pdf", "pdf ps eps djvu"],
-  ["image", "png jpg jpeg gif svg webp tif tiff bmp ico heic"],
+/** How much a file stands out in the tree: the files one edits (texts, Markdown, LaTeX, bibliographies, data, code),
+ *  and those one opens to look at (PDFs, images), stand out; the others (configuration, the LaTeX classes and
+ *  styles, logs, auxiliary and built files, tables, archives) are muted. */
+export type Weight = "edit" | "view" | "quiet";
+
+type Kind = [FileIcon, Weight];
+
+const BY_EXTENSION: Record<string, Kind> = {};
+const kinds: [FileIcon, Weight, string][] = [
+  ["markdown", "edit", "md markdown qmd rmd"],
+  ["lines", "edit", "txt rst org adoc bib"],
+  ["latex", "edit", "tex ltx"],
+  ["data", "edit", "json jsonl geojson ipynb"],
   [
     "code",
-    "py js mjs cjs ts tsx jsx r jl rs c h cc cpp hpp java go m lua rb php pl swift kt scala f f90 html htm css scss svelte vue lean",
+    "edit",
+    "py js mjs cjs ts tsx jsx r jl rs c h cc cpp hpp java go m lua rb php pl swift kt scala f f90 css scss svelte vue lean",
   ],
-  ["shell", "sh bash zsh fish ps1 bat cmd"],
-  ["data", "json jsonl geojson xml"],
-  ["config", "yml yaml toml ini cfg conf env lock"],
-  ["table", "csv tsv xls xlsx ods nc h5 hdf5 parquet feather npy npz mat"],
-  ["archive", "zip gz tgz tar bz2 xz 7z rar zst"],
-  ["media", "mp3 wav ogg flac m4a mp4 mov mkv webm avi"],
+  ["html", "edit", "html htm xml"],
+  ["shell", "edit", "sh bash zsh fish ps1 bat cmd"],
+  ["pdf", "view", "pdf"],
+  ["image", "view", "png jpg jpeg gif svg webp tif tiff bmp ico heic eps ps"],
+  ["latex", "quiet", "cls sty bst dtx ins"],
+  [
+    "lines",
+    "quiet",
+    "log aux bbl blg out toc lof lot fls fdb_latexmk synctex bcf run.xml nav snm vrb",
+  ],
+  ["config", "quiet", "yml yaml toml ini cfg conf env lock"],
+  [
+    "table",
+    "quiet",
+    "csv tsv xls xlsx ods nc h5 hdf5 parquet feather npy npz mat",
+  ],
+  ["archive", "quiet", "zip gz tgz tar bz2 xz 7z rar zst"],
+  ["media", "quiet", "mp3 wav ogg flac m4a mp4 mov mkv webm avi"],
 ];
-for (const [icon, extensions] of kinds)
-  for (const extension of extensions.split(" ")) BY_EXTENSION[extension] = icon;
+for (const [icon, weight, extensions] of kinds)
+  for (const extension of extensions.split(" "))
+    BY_EXTENSION[extension] = [icon, weight];
 
 /** Names that say their kind without an extension. */
-const BY_NAME: Record<string, FileIcon> = {
-  makefile: "config",
-  gnumakefile: "config",
-  dockerfile: "config",
-  justfile: "config",
-  latexmkrc: "config",
-  ".latexmkrc": "config",
-  ".gitignore": "config",
-  ".gitattributes": "config",
-  ".editorconfig": "config",
-  license: "text",
-  readme: "text",
+const BY_NAME: Record<string, Kind> = {
+  makefile: ["config", "quiet"],
+  gnumakefile: ["config", "quiet"],
+  dockerfile: ["config", "quiet"],
+  justfile: ["config", "quiet"],
+  latexmkrc: ["config", "quiet"],
+  ".latexmkrc": ["config", "quiet"],
+  ".gitignore": ["config", "quiet"],
+  ".gitattributes": ["config", "quiet"],
+  ".editorconfig": ["config", "quiet"],
+  license: ["lines", "edit"],
+  readme: ["lines", "edit"],
 };
 
-/** The icon of a file, by its name. */
-export function fileIcon(name: string): FileIcon {
+/** The icon of a file and how much it stands out, by its name. */
+export function fileKind(name: string): Kind {
   const lower = name.toLowerCase();
   if (BY_NAME[lower]) return BY_NAME[lower];
   const dot = lower.lastIndexOf(".");
-  return (dot > 0 && BY_EXTENSION[lower.slice(dot + 1)]) || "other";
+  return (dot > 0 && BY_EXTENSION[lower.slice(dot + 1)]) || ["other", "quiet"];
 }
+
+/** The icon of a file, by its name. */
+export const fileIcon = (name: string): FileIcon => fileKind(name)[0];
