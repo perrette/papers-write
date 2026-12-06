@@ -237,6 +237,29 @@ pub fn project_list(app: AppHandle, window: Webview) -> Vec<Offered> {
         .collect()
 }
 
+/// The most projects opened recently, not open, in the list of the sidebar's head.
+const MENU_RECENT: usize = 5;
+
+/// The list under the head of the sidebar's files (the project's folder, clicked): the open projects, in the bar's
+/// order (the asking tab's among them, marked; at the end if it is not in the bar), then up to five opened recently
+/// that are not open.
+#[tauri::command]
+pub fn project_menu(app: AppHandle, window: Webview) -> (Vec<Offered>, Vec<Offered>) {
+    let current = crate::tabs::project_of_page(&app, window.label());
+    let mut open = with_saved(&app, |saved| saved.bar.clone());
+    if let Some(current) = &current
+        && !open.contains(current)
+    {
+        open.push(current.clone());
+    }
+    let offered = |root: &PathBuf| {
+        let project = Project::read(root).ok()?;
+        Some(Offered { root: s(root), name: project.name(), colour: colour_of(&project), current: current.as_ref() == Some(root) })
+    };
+    let recent = recent(&app).iter().filter(|r| !open.contains(r)).filter_map(offered).take(MENU_RECENT).collect();
+    (open.iter().filter_map(offered).collect(), recent)
+}
+
 /// The project bar of a tab: its project (papers-tabs: a text's, a PDF's, a history's), and the tiles of the bar
 /// (that project's at the end when it is not in the bar).
 #[tauri::command]
