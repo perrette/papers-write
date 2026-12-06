@@ -286,7 +286,6 @@
 {#snippet nameRow()}
   {#if naming}
     <div class="item naming">
-      <span class="disclosure"></span>
       <span class="kind markdown">MD</span>
       <input
         bind:value={naming.name}
@@ -321,11 +320,12 @@
         oncontextmenu={(e) => menu(e, node, outside, depth === 0)}
         title={node.path}
       >
-        <span class="disclosure">{#if !empty}{@render chevron(unfolded)}{/if}</span>
-        {@render folderIcon()}
+        <span class="icon">{@render folderIcon()}</span>
         {#if from}{@render linkIcon()}{/if}
         <span class="name">{node.name}</span>
         {#if from}<span class="from">{from}</span>{/if}
+        <!-- the folder's arrow at the end of its row: the icons of files and folders line up at each level -->
+        <span class="disclosure">{#if !empty}{@render chevron(unfolded)}{/if}</span>
       </button>
       {#if unfolded}
         <div class="children" style:--depth={depth + 1}>
@@ -345,7 +345,6 @@
         aria-disabled={node.missing}
         title={node.missing ? `${node.path}: not found` : node.path}
       >
-        <span class="disclosure"></span>
         <span class="kind {node.kind}">{LABELS[node.kind]}</span>
         {#if from}{@render linkIcon()}{/if}
         <span class="name">{node.name}</span>
@@ -358,7 +357,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="tree" bind:this={element} tabindex="-1" onkeydown={keys} role="tree">
-  <h4>Folder</h4>
+  <!-- the project's folder: the head of its tree, a line under it -->
   <div class="root" title={root} oncontextmenu={folderMenu} role="presentation">
     {@render folderIcon()}
     <span class="name">{folder}</span>
@@ -379,15 +378,18 @@
   .tree {
     padding: 0 6px 10px;
   }
-  /* the project's folder, above its tree */
+  /* the project's folder, the head of its tree: tinted, a line under it */
   .root {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 0 0 3px;
-    padding: 3px 8px;
+    margin: 6px 0 4px;
+    padding: 5px 8px;
     font-weight: 600;
     white-space: nowrap;
+    border-radius: 5px 5px 0 0;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
   }
   .root .glyph {
     color: var(--accent);
@@ -444,7 +446,14 @@
     -webkit-user-select: text;
     user-select: text;
   }
-  /* a folder's contents: a guide line under the folder's chevron spans them */
+  /* a folder's icon, as wide as a file's kind: the names line up */
+  .icon {
+    flex: none;
+    width: 26px;
+    display: flex;
+    justify-content: center;
+  }
+  /* a folder's contents: a guide line under the folder's icon spans them */
   .children {
     position: relative;
   }
@@ -453,11 +462,12 @@
     position: absolute;
     top: 0;
     bottom: 2px;
-    left: calc(8px + 9px + (var(--depth) - 1) * 14px - 0.5px);
+    left: calc(8px + 13px + (var(--depth) - 1) * 14px - 0.5px);
     border-left: 1px solid var(--line);
     pointer-events: none;
   }
   .disclosure {
+    margin-left: auto;
     display: flex;
     align-items: center;
     justify-content: center;
