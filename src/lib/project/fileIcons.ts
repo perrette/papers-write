@@ -49,42 +49,45 @@ export const FILE_ICONS: Record<FileIcon, string> = {
   other: `<circle cx="12" cy="12" r="2" />`,
 };
 
-/** How much a file stands out in the tree: the files one edits (texts, Markdown, LaTeX, bibliographies, data, code),
- *  and those one opens to look at (PDFs, images), stand out; the others (configuration, the LaTeX classes and
- *  styles, logs, auxiliary and built files, tables, archives) are muted. */
+/** How much a file stands out in the tree: the sources one writes (Markdown, LaTeX, texts, bibliographies) and what
+ *  one looks at or puts in them (PDFs, HTML pages and slides, images, sound and video) stand out; the others (code,
+ *  settings, data and tables, LaTeX's classes and the files its builds leave, logs, archives) are muted, each with
+ *  its icon. */
 export type Weight = "edit" | "view" | "quiet";
 
 type Kind = [FileIcon, Weight];
 
 const BY_EXTENSION: Record<string, Kind> = {};
 const kinds: [FileIcon, Weight, string][] = [
+  // the sources one writes, the outputs one looks at, what one puts in them
   ["markdown", "edit", "md markdown qmd rmd"],
   ["lines", "edit", "txt rst org adoc bib"],
   ["latex", "edit", "tex ltx"],
-  ["data", "edit", "json jsonl geojson ipynb"],
-  [
-    "code",
-    "edit",
-    "py js mjs cjs ts tsx jsx r jl rs c h cc cpp hpp java go m lua rb php pl swift kt scala f f90 css scss svelte vue lean",
-  ],
-  ["html", "edit", "html htm xml"],
-  ["shell", "edit", "sh bash zsh fish ps1 bat cmd"],
+  ["html", "view", "html htm"],
   ["pdf", "view", "pdf"],
   ["image", "view", "png jpg jpeg gif svg webp tif tiff bmp ico heic eps ps"],
-  ["latex", "quiet", "cls sty bst dtx ins"],
+  ["media", "view", "mp3 wav ogg flac m4a mp4 mov mkv webm avi"],
+  // the rest, muted, each still with its icon: code, settings, data, LaTeX's classes and the files its builds leave
   [
-    "lines",
+    "code",
     "quiet",
-    "log aux bbl blg out toc lof lot fls fdb_latexmk synctex bcf run.xml nav snm vrb",
+    "py js mjs cjs ts tsx jsx r jl rs c h cc cpp hpp java go m lua rb php pl swift kt scala f f90 css scss svelte vue lean",
   ],
-  ["config", "quiet", "yml yaml toml ini cfg conf env lock"],
+  ["shell", "quiet", "sh bash zsh fish ps1 bat cmd"],
+  ["data", "quiet", "jsonl geojson ipynb xml"],
+  ["config", "quiet", "json yml yaml toml ini cfg conf env lock"],
+  [
+    "latex",
+    "quiet",
+    "cls sty bst dtx ins aux bbl blg out toc lof lot fls fdb_latexmk synctex bcf nav snm vrb dvi xdv idx ind ilg glo gls",
+  ],
+  ["lines", "quiet", "log"],
   [
     "table",
     "quiet",
     "csv tsv xls xlsx ods nc h5 hdf5 parquet feather npy npz mat",
   ],
   ["archive", "quiet", "zip gz tgz tar bz2 xz 7z rar zst"],
-  ["media", "quiet", "mp3 wav ogg flac m4a mp4 mov mkv webm avi"],
 ];
 for (const [icon, weight, extensions] of kinds)
   for (const extension of extensions.split(" "))
@@ -109,6 +112,9 @@ const BY_NAME: Record<string, Kind> = {
 export function fileKind(name: string): Kind {
   const lower = name.toLowerCase();
   if (BY_NAME[lower]) return BY_NAME[lower];
+  // LaTeX's files of two extensions, not an archive nor XML
+  if (lower.endsWith(".synctex.gz") || lower.endsWith(".run.xml"))
+    return ["latex", "quiet"];
   const dot = lower.lastIndexOf(".");
   return (dot > 0 && BY_EXTENSION[lower.slice(dot + 1)]) || ["other", "quiet"];
 }

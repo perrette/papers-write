@@ -25,6 +25,14 @@ test("the files one edits or looks at stand out, the others are quiet", () => {
   assert.equal(fileKind("main.pdf")[1], "view");
   assert.equal(fileKind("main.log")[1], "quiet");
   assert.equal(fileKind("agu.cls")[1], "quiet");
+  assert.deepEqual(fileKind("main.aux"), ["latex", "quiet"]);
+  assert.deepEqual(fileKind("main.synctex.gz"), ["latex", "quiet"]);
+  assert.deepEqual(fileKind("main.run.xml"), ["latex", "quiet"]);
+  assert.deepEqual(fileKind("main.log"), ["lines", "quiet"]);
+  assert.deepEqual(fileKind("settings.json"), ["config", "quiet"]);
+  assert.deepEqual(fileKind("run.sh"), ["shell", "quiet"]);
+  assert.deepEqual(fileKind("data.csv"), ["table", "quiet"]);
+  assert.deepEqual(fileKind("slides.html"), ["html", "view"]);
   assert.equal(fileKind("Makefile")[1], "quiet");
 });
 
