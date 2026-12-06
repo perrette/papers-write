@@ -24,7 +24,7 @@
   import { REVEAL, trashKey } from "../editor/platform";
   import { LogicalPosition } from "@tauri-apps/api/dpi";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
-  import { onMount } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import type { Node } from "./types";
   import { FILE_ICONS, fileIcon } from "./fileIcons";
 
@@ -163,7 +163,11 @@
       } catch {}
     };
     claim();
-    const unlisten = getCurrentWebview().listen<boolean>("tab-shown", (e) => e.payload && claim());
+    const unlisten = getCurrentWebview().listen<boolean>("tab-shown", (e) => {
+      if (!e.payload) return;
+      reveal(true);
+      claim();
+    });
     window.addEventListener("focus", claim);
     return () => {
       unlisten.then((f) => f());
@@ -239,6 +243,28 @@
   function toggle(folder: Node) {
     open = opened.has(folder.path) ? open.filter((p) => p !== folder.path) : [...open, folder.path];
   }
+
+  /** the file in front last shown in the tree: shown again only when another, or when its tab comes to the front */
+  let revealed: string | null = null;
+
+  /** The file in front shown in the tree: the folders it is in opened, its row scrolled to (not given the keys). Once
+   *  per file, so that a folder closed by hand stays closed; `again`, as its tab comes to the front. */
+  function reveal(again = false) {
+    const sep = root.includes("/") ? "/" : "\\";
+    if (!front || !front.startsWith(root + sep) || !files.length || (!again && revealed === front)) return;
+    revealed = front;
+    const parts = front.slice(root.length + 1).split(sep).slice(0, -1);
+    const folders = parts.map((_, i) => root + sep + parts.slice(0, i + 1).join(sep));
+    const closed = folders.filter((f) => !opened.has(f));
+    if (closed.length) open = [...open, ...closed];
+    const shown = front;
+    void tick().then(() => rows().find((r) => r.dataset.path === shown)?.scrollIntoView({ block: "nearest" }));
+  }
+
+  $effect(() => {
+    void [front, files];
+    untrack(() => reveal());
+  });
 
   /** The folder holding a path, with the home folder as ~ (empty for a path at the root). */
   function parent(path: string): string {
