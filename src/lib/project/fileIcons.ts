@@ -1,4 +1,4 @@
-// The icons of the file tree's files, one per kind of file, from Lucide (https://lucide.dev, ISC License,
+// The icons of the file tree's files, one per kind of file, from Lucide (Markdown's excepted) (https://lucide.dev, ISC License,
 // Copyright (c) 2026 Lucide Icons and Contributors): their drawings, in a 24 × 24 box, stroked in the colour of the
 // text. Folders keep the app's own filled icon, so that they stand apart.
 
@@ -19,7 +19,8 @@ export type FileIcon =
   | "other";
 
 export const FILE_ICONS: Record<FileIcon, string> = {
-  writing: `<path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z" /> <path d="M14.487 7.858A1 1 0 0 1 14 7V2" /> <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516" /> <path d="M8 18h1" />`, // file-pen-line
+  // the Markdown mark (M and a down arrow in a frame, after Dustin Curtis's, CC0), drawn in Lucide's lines
+  writing: `<rect x="2" y="5" width="20" height="14" rx="2" /> <path d="M6 15V9l3 3 3-3v6" /> <path d="M17 9v6" /> <path d="m14.5 12.5 2.5 2.5 2.5-2.5" />`,
   text: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />`, // file-text
   latex: `<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M11 18h2" /> <path d="M12 12v6" /> <path d="M9 13v-.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v.5" />`, // file-type
   bib: `<path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />`, // book-marked
