@@ -4,7 +4,6 @@
 //! The bar and the recent projects are kept in the app's data folder (`state.rs`). A change to them or to a
 //! `write.toml` goes to every window as `projects-changed`.
 
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -23,8 +22,6 @@ use crate::state::{Layout, Saved, SavedWindow, Sidebars};
 pub struct Projects {
     /// what the app keeps between sessions; read when first needed
     saved: Mutex<Option<Saved>>,
-    /// the folders without a `write.toml` opened as projects, by the label of the window that asks for their card
-    asking: Mutex<HashMap<String, PathBuf>>,
 }
 
 /// A project of the bar: the tile of `ProjectBar` (`papers-write/project`).
@@ -62,8 +59,6 @@ pub struct Bar {
 #[derive(Serialize)]
 pub struct Card {
     root: String,
-    /// the folder has a `write.toml`
-    defined: bool,
     manifest: Manifest,
     /// the Markdown and LaTeX files of the folder, relative to it
     documents: Vec<String>,
@@ -391,30 +386,14 @@ fn colour_of(project: &Project) -> Colour {
     Colour::ALL[hash as usize % Colour::ALL.len()]
 }
 
-/// The colours of the projects of the bar.
-fn in_use(app: &AppHandle) -> Vec<Colour> {
-    with_saved(app, |saved| saved.bar.clone())
-        .iter()
-        .filter_map(|root| Project::read(root).ok()?.manifest.colour)
-        .collect()
-}
-
-/// What the card of the project of `root` shows; a folder without `write.toml` gets the next colour.
+/// What the card of the project of `root` shows (a folder without `write.toml` too: its colour as its tile has it).
 #[tauri::command]
-pub fn project_card(app: AppHandle, root: String) -> Result<Card, String> {
+pub fn project_card(root: String) -> Result<Card, String> {
     let root = PathBuf::from(root);
-    let (defined, manifest) = match Project::read(&root) {
-        // a folder opened without write.toml: its colour as its tile has it
-        Ok(project) => (true, Manifest { colour: Some(colour_of(&project)).filter(|c| *c != Colour::None).or(project.manifest.colour), ..project.manifest }),
-        Err(_) if !root.join(project::MANIFEST).exists() && root.is_dir() => (
-            false,
-            Manifest { colour: Some(Colour::next(&in_use(&app))), ..Manifest::default() },
-        ),
-        Err(e) => return Err(e.to_string()),
-    };
+    let project = Project::read(&root).map_err(|e| e.to_string())?;
+    let manifest = Manifest { colour: Some(colour_of(&project)).filter(|c| *c != Colour::None).or(project.manifest.colour), ..project.manifest };
     Ok(Card {
         root: s(&root),
-        defined,
         manifest,
         documents: project::documents(&root).iter().map(|p| s(p)).collect(),
     })
@@ -440,57 +419,6 @@ pub fn set_review_store(app: AppHandle, window: tauri::Webview, store: write_cor
     project.set(&Manifest { review, ..project.manifest.clone() }).map_err(|e| e.to_string())?;
     changed(&app);
     Ok(())
-}
-
-/// The folder whose card the window asks for: a folder opened as a project that has no `write.toml`.
-#[tauri::command]
-pub fn asking_project(window: Webview) -> Option<String> {
-    window.state::<Projects>().asking.lock().unwrap().get(window.label()).map(|p| s(p))
-}
-
-/// The card of a new project cancelled: nothing is written.
-#[tauri::command]
-pub fn cancel_project(window: Webview) {
-    window.state::<Projects>().asking.lock().unwrap().remove(window.label());
-}
-
-/// The new project of the card made: with `paper`, its main document first, from the paper-draft skeleton (never
-/// over a file); then `write.toml`. It joins the bar and its main document opens.
-#[tauri::command]
-pub fn create_project(app: AppHandle, window: Webview, root: String, manifest: Manifest, paper: bool) -> Result<(), String> {
-    let root = PathBuf::from(root);
-    // a folder of notes has no main document: it opens on its last note, or its search
-    if manifest.kind == Some(write_core::project::Kind::Notes) {
-        Project::create(&root, &manifest).map_err(|e| e.to_string())?;
-        window.state::<Projects>().asking.lock().unwrap().remove(window.label());
-        with_saved(&app, |saved| saved.opened(&root));
-        changed(&app);
-        return crate::tabs::show_project(&app, &root, crate::tabs::Target::Front);
-    }
-    let main = manifest.main.first().ok_or("Choose the main document")?.clone();
-    let written = if paper {
-        let name = main.to_string_lossy();
-        let title = manifest.name.clone().unwrap_or_else(|| folder_name(&root));
-        let author = crate::review::person_in(&root).name;
-        let today = write_core::review::text::now()[..10].to_string();
-        Some(project::new_paper(&root, &name, &title, Some(&author), &today).map_err(|e| e.to_string())?)
-    } else {
-        let path = root.join(&main);
-        if !path.is_file() || !project::is_document(&path) {
-            return Err(format!("{}: not a Markdown or LaTeX file of the folder", main.display()));
-        }
-        None
-    };
-    if let Err(e) = Project::create(&root, &manifest) {
-        if let Some(paper) = written {
-            let _ = std::fs::remove_file(paper);
-        }
-        return Err(e.to_string());
-    }
-    window.state::<Projects>().asking.lock().unwrap().remove(window.label());
-    with_saved(&app, |saved| saved.opened(&root));
-    changed(&app);
-    documents::open_file(&app, &root.join(main))
 }
 
 /// A folder opened as a project, at once: in the bar, its files last open shown again, or its main document, or its

@@ -1,14 +1,12 @@
 <script lang="ts">
-  // The card of a project over the top of the window, like a macOS sheet (papers-review's info card and card of a
-  // new project, in one). A folder with write.toml: Project Settings, its name, short name (the tile of the project
-  // bar), colour, main document, build folder, what builds the Markdown (texmark or Quarto) and library, and the
-  // folder; written on Done, dropped on Cancel or Esc.
-  // A folder without: New project, the name, short name, colour and main document (a Markdown or LaTeX file of the
-  // folder, or a new paper from the paper-draft skeleton); Create writes write.toml (and the paper), Cancel leaves
-  // nothing. There is no Esc for a new one: it would drop it by a stray key.
+  // Project Settings, over the top of the window like a macOS sheet (papers-review's info card): the project's name,
+  // short name (the tile of the project bar, in place of the name), colour, main document, build folder, where the
+  // suggestions are kept, what builds the Markdown (texmark or Quarto), library, notes, what Go to File and Find in
+  // Project leave out, what is shown, what was found in the folder, and the folder; written on Done (write.toml, made
+  // at the first change), dropped on Cancel or Esc.
 
   import { invoke } from "@tauri-apps/api/core";
-  import { REVEAL, keys } from "papers-write/editor";
+  import { REVEAL } from "papers-write/editor";
   import { onMount } from "svelte";
   import { COLOURS, SHORT, initials, type Colour } from "papers-write/project";
   import "./card.css";
@@ -17,9 +15,6 @@
 
   let { root, onclose }: { /** the project's folder */ root: string; onclose: () => void } = $props();
 
-  /** the value of the main document's choice that is a new paper */
-  const NEW = "\u0000new";
-
   /** the project as it is on disk */
   let card = $state<Card | null>(null);
   /** the fields, as edited */
@@ -27,16 +22,13 @@
   let short = $state("");
   let colour = $state<Colour>("none");
   let main = $state("");
-  /** the name of the new paper, when the main document is one */
-  let paper = $state("paper.md");
   let build = $state("");
   let engine = $state<"texmark" | "quarto">("texmark");
   /** where the suggestions and comments are kept */
   let reviewStore = $state<"notes" | "in-file">("notes");
-  /** a paper or a folder of notes; the notes app that keeps the folder, if one does (it makes notes the choice) */
-  let kind = $state<"paper" | "notes">("paper");
-  let keptBy = $state<string | null>(null);
-  const notes = $derived(kind === "notes");
+  /** what Show Build and Show Review are when unset: off in a folder of notes (`kind = "notes"` in write.toml, from
+   *  before they were settings of their own), else on */
+  const shownByDefault = $derived(card?.manifest.kind !== "notes");
   let library = $state("");
   /** the project's notes file (View ▸ Show Notes): notes.md when blank */
   let notesFile = $state("");
@@ -71,7 +63,6 @@
   let busy = $state(false);
 
   const folder = $derived(root.slice(root.lastIndexOf("/") + 1));
-  const fresh = $derived(card !== null && !card.defined);
   /** the documents to choose from: the main one, those found to be main ones, then the folder's */
   const documents = $derived(card ? [...new Set([...card.manifest.main.slice(0, 1), ...foundMains, ...card.documents])] : []);
 
@@ -90,40 +81,26 @@
       const next = await invoke<Card>("project_card", { root });
       card = next;
       const m = next.manifest;
-      name = m.name ?? (next.defined ? folder : "");
-      short = m.short ?? (next.defined ? initials(name) : "");
+      name = m.name ?? folder;
+      short = m.short ?? "";
       colour = m.colour ?? "none";
       build = m.build ?? "";
       engine = m.engine ?? "texmark";
       reviewStore = m.review ?? "notes";
       library = m.library ?? "";
       notesFile = m.notes ?? "";
-      keptBy = await invoke<string | null>("kept_by", { root }).catch(() => null);
-      kind = m.kind ?? (!next.defined && keptBy ? "notes" : "paper");
       gitignore = m.gitignore ?? true;
       hide = (m.hide ?? []).join("\n");
       show = (m.show ?? []).join("\n");
-      showBuild = m.show_build ?? kind !== "notes";
-      showReview = m.show_review ?? kind !== "notes";
-      // a project's main document is its own choice: none unless set (a new one's card suggests one)
-      main = m.main[0] ?? (next.defined ? "" : (likelyMain(next.documents) ?? NEW));
+      showBuild = m.show_build ?? m.kind !== "notes";
+      showReview = m.show_review ?? m.kind !== "notes";
+      // a project's main document is its own choice: none unless set
+      main = m.main[0] ?? "";
       found = await invoke<Found[]>("project_found", { root }).catch(() => []);
     } catch (e) {
       error = String(e);
     }
   }
-
-  /** The document a folder's main one most likely is: the one named after the folder (thesis.md in thesis/), else
-   *  paper.md, main.md or main.tex, else the first; none when the folder has no Markdown or LaTeX file. */
-  function likelyMain(documents: string[]): string | undefined {
-    const named = [`${folder}.md`, `${folder}.tex`, "paper.md", "main.md", "main.tex"];
-    return named.find((n) => documents.includes(n)) ?? documents[0];
-  }
-
-  /** The name typed for a new paper, unless it is a document of the folder already: then that document. */
-  const existing = $derived(main === NEW && card?.documents.includes(paper.trim()) ? paper.trim() : null);
-  /** The main document chosen: a document of the folder, or the name of the new paper. */
-  const chosen = $derived(existing ?? (main === NEW ? paper.trim() : main));
 
   /** What write.toml is to say. */
   function edited(c: Card): Manifest {
@@ -131,10 +108,10 @@
     const shortName = Array.from(short.trim()).slice(0, SHORT).join("");
     return {
       name: unless(name, folder, was.name),
-      short: unless(shortName, initials(name.trim() || folder), was.short),
+      short: blank(shortName),
       // no colour set and none chosen: unset still
       colour: was.colour === null && colour === "none" ? null : colour,
-      main: notes ? was.main : [chosen, ...was.main.slice(1)].filter(Boolean),
+      main: [main, ...was.main.slice(1)].filter(Boolean),
       build: blank(build),
       // texmark and none set: unset still
       engine: was.engine === null && engine === "texmark" ? null : engine,
@@ -143,14 +120,14 @@
       library: blank(library),
       notes: blank(notesFile),
       profile: was.profile,
-      // a paper and none set: unset still
-      kind: was.kind === null && kind === "paper" ? null : kind,
+      // no longer chosen here: as it was
+      kind: was.kind,
       gitignore: gitignore ? null : false,
       hide: lines(hide),
       show: lines(show),
       // as they stand unless changed: unset stays unset
-      show_build: was.show_build === null && showBuild === (kind !== "notes") ? null : showBuild,
-      show_review: was.show_review === null && showReview === (kind !== "notes") ? null : showReview,
+      show_build: was.show_build === null && showBuild === shownByDefault ? null : showBuild,
+      show_review: was.show_review === null && showReview === shownByDefault ? null : showReview,
     };
   }
 
@@ -159,8 +136,7 @@
     const manifest = edited(card);
     busy = true;
     try {
-      if (fresh) await invoke("create_project", { root, manifest, paper: !notes && main === NEW && !existing });
-      else if (JSON.stringify(manifest) !== JSON.stringify(card.manifest)) await invoke("set_project_info", { root, manifest });
+      if (JSON.stringify(manifest) !== JSON.stringify(card.manifest)) await invoke("set_project_info", { root, manifest });
       onclose();
     } catch (e) {
       error = String(e);
@@ -169,8 +145,7 @@
     }
   }
 
-  async function cancel() {
-    if (fresh) await invoke("cancel_project").catch(() => {});
+  function cancel() {
     onclose();
   }
 
@@ -193,18 +168,20 @@
   });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === "Escape" && card?.defined && cancel()} />
+<svelte:window onkeydown={(e) => e.key === "Escape" && cancel()} />
 
 <div class="scrim" role="presentation" {@attach overPage}></div>
-<form class="card" aria-label={fresh ? "New project" : "Project Settings"} onsubmit={(e) => (e.preventDefault(), submit())}>
-  {#if fresh}<h2>New project</h2>{/if}
+<form class="card" aria-label="Project Settings" onsubmit={(e) => (e.preventDefault(), submit())}>
   {#if card}
     <div class="grid">
       <label for="project-name">Name</label>
       <input id="project-name" bind:value={name} use:focus placeholder={folder} autocomplete="off" spellcheck="false" />
 
       <label for="project-short">Short name</label>
-      <input id="project-short" class="short" bind:value={short} maxlength={SHORT} placeholder={initials(name.trim() || folder)} autocomplete="off" spellcheck="false" />
+      <div class="row">
+        <input id="project-short" class="short" bind:value={short} maxlength={SHORT} placeholder={`e.g. ${initials(name.trim() || folder)}`} autocomplete="off" spellcheck="false" />
+        <span class="hint">on the project's tile in place of its name, when set</span>
+      </div>
 
       <span class="label">Colour</span>
       <div class="row swatches">
@@ -223,38 +200,15 @@
         {/each}
       </div>
 
-      <label for="project-kind">Kind</label>
-      <div class="row">
-        <select id="project-kind" bind:value={kind}>
-          <option value="paper">A paper (documents built into a PDF)</option>
-          <option value="notes">Notes</option>
-        </select>
-        <span class="hint">
-          {#if notes}opened on the last note changed, searched by title, name and text {keys("(⇧⌘F)")}{#if keptBy} — this folder is kept by {keptBy}{/if}{:else}its main document opens first{/if}
-        </span>
-      </div>
-
-      {#if !notes}
       <label for="project-main">Main document</label>
       <div class="column">
         <select id="project-main" bind:value={main}>
           {#each documents as path (path)}<option value={path}>{path}</option>{/each}
-          {#if fresh}<option value={NEW}>New paper…</option>{/if}
-          {#if !fresh}<option value="">None</option>{/if}
+          <option value="">None</option>
         </select>
-        {#if !fresh && foundMains.length}<span class="hint">found: {foundMains.join(", ")}</span>{/if}
-        {#if main === NEW}
-          <input bind:value={paper} placeholder="paper.md" aria-label="Name of the new paper" autocomplete="off" spellcheck="false" />
-          {#if existing}
-            <span class="hint">{existing} is in the folder already: it becomes the main document as it is</span>
-          {:else}
-            <span class="hint">Front matter (title, authors, bibliography, journal to choose) and the headings of the sections</span>
-          {/if}
-        {/if}
+        <span class="hint">opens first when the project has no tabs; its chapters and bibliography are the whole document's{#if foundMains.length} — found: {foundMains.join(", ")}{/if}</span>
       </div>
-      {/if}
 
-      {#if !fresh}
         <label for="project-build">Build folder</label>
         <input id="project-build" bind:value={build} placeholder="build" autocomplete="off" spellcheck="false" />
 
@@ -324,13 +278,12 @@
           <span class="path" title={root}>{root.replace(/^\/Users\/[^/]+/, "~")}</span>
           <button type="button" onclick={() => invoke("reveal", { path: root }).catch((e) => (error = String(e)))}>{REVEAL}</button>
         </div>
-      {/if}
     </div>
   {/if}
   {#if error}<p class="error">{error}</p>{/if}
   <footer>
     <button type="button" onclick={cancel} disabled={busy}>Cancel</button>
-    <button type="submit" class="default" disabled={!card || busy || (fresh && !notes && !chosen)}>{fresh ? "Create" : "Done"}</button>
+    <button type="submit" class="default" disabled={!card || busy}>Done</button>
   </footer>
 </form>
 
@@ -376,12 +329,6 @@
     border: 1px solid var(--border);
     border-radius: 5px;
     resize: vertical;
-  }
-  h2 {
-    margin: 0 0 14px;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
   }
   .column {
     display: flex;
