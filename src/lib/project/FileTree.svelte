@@ -25,7 +25,7 @@
   import { LogicalPosition } from "@tauri-apps/api/dpi";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { onMount } from "svelte";
-  import type { Kind, Node } from "./types";
+  import type { Node } from "./types";
 
   let {
     root,
@@ -42,9 +42,12 @@
     ondefault,
     onunlink,
     ontrash,
+    colour = null,
   }: {
     /** the path of the project folder */
     root: string;
+    /** the project's colour (CSS), that of the head of the tree; none: the accent */
+    colour?: string | null;
     files: Node[];
     linked?: Node[];
     /** the file in front */
@@ -242,29 +245,16 @@
     return dir.replace(/^\/Users\/[^/]+/, "~");
   }
 
-  const LABELS: Record<Kind, string> = {
-    folder: "",
-    pdf: "PDF",
-    markdown: "MD",
-    latex: "TEX",
-    text: "TXT",
-    bib: "BIB",
-    image: "IMG",
-    other: "",
-  };
+  /** A file's name and its extension (with its dot; none for a name without one, or only a leading one). */
+  function split(name: string): [string, string] {
+    const dot = name.lastIndexOf(".");
+    return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ""];
+  }
 </script>
 
 {#snippet chevron(open: boolean)}
   <svg class="chevron" class:open viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
     <path d="M4 2.25 7.75 6 4 9.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
-{/snippet}
-
-<!-- a file: a page with its corner turned, in the colour of its kind, as large as a folder's icon -->
-{#snippet fileIcon()}
-  <svg class="glyph" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <path d="M4 1.75h5.25L12.75 5.25v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z" fill="currentColor" opacity="0.85" />
-    <path d="M9.25 1.75v2.5a1 1 0 0 0 1 1h2.5" fill="none" stroke="var(--sidebar, #fff)" stroke-width="1" opacity="0.7" />
   </svg>
 {/snippet}
 
@@ -294,7 +284,7 @@
 {#snippet nameRow()}
   {#if naming}
     <div class="item naming">
-      <span class="icon kind markdown">{@render fileIcon()}</span>
+      <span class="icon"></span>
       <input
         bind:value={naming.name}
         use:focusName
@@ -353,9 +343,10 @@
         aria-disabled={node.missing}
         title={node.missing ? `${node.path}: not found` : node.path}
       >
-        <span class="icon kind {node.kind}" title={LABELS[node.kind] || undefined}>{@render fileIcon()}</span>
+        <!-- no icon: the name lines up with the folders' names, its extension in the colour of its kind -->
+        <span class="icon"></span>
         {#if from}{@render linkIcon()}{/if}
-        <span class="name">{node.name}</span>
+        <span class="name file"><span class="stem">{split(node.name)[0]}</span><span class="ext {node.kind}">{split(node.name)[1]}</span></span>
         {#if from}<span class="from">{from}</span>{/if}
         {#if badge?.(node)}{@const mark = badge(node)!}<span class="badge" title={mark.title}>{mark.label}</span>{/if}
       </button>
@@ -365,8 +356,8 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="tree" bind:this={element} tabindex="-1" onkeydown={keys} role="tree">
-  <!-- the project's folder: the head of its tree, a line under it -->
-  <div class="root" title={root} oncontextmenu={folderMenu} role="presentation">
+  <!-- the project's folder: the head of its tree, in the project's colour, a line under it -->
+  <div class="root" style:--head={colour ?? "var(--accent)"} title={root} oncontextmenu={folderMenu} role="presentation">
     {@render folderIcon()}
     <span class="name">{folder}</span>
   </div>
@@ -396,11 +387,12 @@
     font-weight: 600;
     white-space: nowrap;
     border-radius: 5px 5px 0 0;
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+    background: color-mix(in srgb, var(--head) 22%, transparent);
+    border-bottom: 2px solid var(--head);
   }
   .root .glyph {
-    color: var(--accent);
+    color: var(--head);
+    opacity: 1;
   }
   h4 {
     margin: 12px 8px 3px;
@@ -529,26 +521,34 @@
     font-weight: 600;
     line-height: 1.4;
   }
-  /* a file's kind: the colour of its page (another kind's grey) */
-  .kind {
-    color: #9a9aa2;
+  /* a file's name: what comes before its extension cut short first, the extension in the colour of its kind
+     (another kind's: muted) */
+  .name.file {
+    display: flex;
+    min-width: 0;
   }
-  .kind .glyph {
-    color: inherit;
+  .stem {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .kind.pdf {
-    color: #d04545;
+  .ext {
+    flex: none;
+    color: var(--muted);
   }
-  .kind.markdown {
-    color: #4a76d6;
+  .ext.pdf {
+    color: #d9534f;
   }
-  .kind.bib {
-    color: #2f9e6e;
+  .ext.markdown {
+    color: #4a83e0;
   }
-  .kind.latex {
-    color: #3d8c8c;
+  .ext.bib {
+    color: #2fa071;
   }
-  .kind.image {
-    color: #a0659e;
+  .ext.latex {
+    color: #3a9e9e;
+  }
+  .ext.image {
+    color: #b06aac;
   }
 </style>
