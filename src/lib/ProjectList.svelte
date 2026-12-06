@@ -1,6 +1,7 @@
 <script lang="ts">
   // The projects to switch to, under the head of the sidebar's files (the project's folder, clicked): the open ones
-  // in the bar's order, this window's marked, then a few opened recently that are not open, then Open Project….
+  // in the bar's order, this window's marked, and the loose files when there are some, then a few opened recently
+  // that are not open, then Open Project….
   // A click switches the window to a project, or brings forward the window that shows it (switch_project, as a tile
   // of the project bar does); Up, Down, Enter, Esc; a click elsewhere closes it.
 
@@ -47,8 +48,8 @@
 
 {#snippet line(p: Offered, i: number)}
   <li class:on={i === at}>
-    <button onclick={() => go(i)} onmousemove={() => (at = i)} title={p.root}>
-      <span class="dot" style:background={cssOf(p.colour) ?? "var(--line)"}></span>
+    <button onclick={() => go(i)} onmousemove={() => (at = i)} title={p.root || "The tabs of no project"}>
+      {#if p.root}<span class="dot" style:background={cssOf(p.colour) ?? "var(--line)"}></span>{:else}<svg class="box" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M3 8l2-4h14l2 4M3 8h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9.5 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" /></svg>{/if}
       <span class="name">{p.name}</span>
       {#if p.current}<span class="check" aria-label="this window">✓</span>{/if}
     </button>
@@ -121,6 +122,11 @@
     width: 10px;
     height: 10px;
     border-radius: 3px;
+  }
+  .box {
+    flex: none;
+    width: 12px;
+    color: var(--muted);
   }
   .name {
     flex: 1;
