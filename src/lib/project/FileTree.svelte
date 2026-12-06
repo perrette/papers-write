@@ -284,7 +284,6 @@
 {#snippet nameRow()}
   {#if naming}
     <div class="item naming">
-      <span class="icon"></span>
       <input
         bind:value={naming.name}
         use:focusName
@@ -343,8 +342,7 @@
         aria-disabled={node.missing}
         title={node.missing ? `${node.path}: not found` : node.path}
       >
-        <!-- no icon: the name lines up with the folders' names, its extension in the colour of its kind -->
-        <span class="icon"></span>
+        <!-- no icon: the name at the start of the row, as a folder's icon is; its extension in the colour of its kind -->
         {#if from}{@render linkIcon()}{/if}
         <span class="name file"><span class="stem">{split(node.name)[0]}</span><span class="ext {node.kind}">{split(node.name)[1]}</span></span>
         {#if from}<span class="from">{from}</span>{/if}
