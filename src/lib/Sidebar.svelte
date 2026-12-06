@@ -159,6 +159,13 @@
     queueMicrotask(() => search?.focus());
   }
 
+  /** A file's way in to its outline: the outline shown, the file opened first when it is not the one in front (the
+   *  sidebar's tab is the project's, so its page shows the outline too). */
+  function toOutline(node: Node) {
+    tab = "outline";
+    if (node.path !== front) open(node);
+  }
+
   /** The outline's head clicked: back out to the files, the file in front shown among them. */
   function toFiles() {
     tab = "files";
@@ -241,6 +248,7 @@
       ondefault={(path) => openPath(path).catch((e) => onsay(String(e)))}
       ontrash={(node, now) => (now ? trash(node) : (trashing = node))}
       onhead={(head) => (switching = switching ? null : head)}
+      onoutline={toOutline}
     />
     {#if switching}<ProjectList anchor={switching} onclose={() => (switching = null)} />{/if}
   </div>
