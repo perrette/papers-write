@@ -171,7 +171,8 @@ fn tile(root: &Path, current: bool) -> Tile {
         Ok(project) => Tile {
             id: s(root),
             name: project.name(),
-            short: project.manifest.short.clone(),
+            // the name alone: a short name of write.toml (from before, when tiles held a few letters) no longer shown
+            short: None,
             colour: colour_of(&project),
             current,
             // the word count and open suggestions with the initials only (Settings ▸ Window ▸ Project tiles)

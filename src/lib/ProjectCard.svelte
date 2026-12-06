@@ -1,6 +1,7 @@
 <script lang="ts">
   // Project Settings, over the top of the window like a macOS sheet (papers-review's info card): the project's name,
-  // short name (the tile of the project bar, in place of the name), colour, main document, build folder, where the
+  // name (in place of the folder's, wherever the project is named; a short name in write.toml from before is kept, not
+  // shown), colour, main document, build folder, where the
   // suggestions are kept, what builds the Markdown (texmark or Quarto), library, notes, what Go to File and Find in
   // Project leave out, what is shown, what was found in the folder, and the folder; written on Done (write.toml, made
   // at the first change), dropped on Cancel or Esc.
@@ -8,7 +9,7 @@
   import { invoke } from "@tauri-apps/api/core";
   import { REVEAL } from "papers-write/editor";
   import { onMount } from "svelte";
-  import { COLOURS, SHORT, initials, type Colour } from "papers-write/project";
+  import { COLOURS, type Colour } from "papers-write/project";
   import "./card.css";
   import type { Card, Manifest } from "./projects";
   import { overPage } from "$lib/overlay.svelte";
@@ -19,7 +20,6 @@
   let card = $state<Card | null>(null);
   /** the fields, as edited */
   let name = $state("");
-  let short = $state("");
   let colour = $state<Colour>("none");
   let main = $state("");
   let build = $state("");
@@ -72,7 +72,7 @@
   /** Nothing but spaces: not set. */
   const blank = (text: string) => text.trim() || null;
 
-  /** A field shown filled with what stands in for it when unset (the folder's name, the initials): unset still,
+  /** A field shown filled with what stands in for it when unset (the folder's name): unset still,
    *  unless changed. */
   const unless = (text: string, standIn: string, was: string | null) => (was === null && text.trim() === standIn ? null : blank(text));
 
@@ -82,7 +82,6 @@
       card = next;
       const m = next.manifest;
       name = m.name ?? folder;
-      short = m.short ?? "";
       colour = m.colour ?? "none";
       build = m.build ?? "";
       engine = m.engine ?? "texmark";
@@ -105,10 +104,10 @@
   /** What write.toml is to say. */
   function edited(c: Card): Manifest {
     const was = c.manifest;
-    const shortName = Array.from(short.trim()).slice(0, SHORT).join("");
     return {
       name: unless(name, folder, was.name),
-      short: blank(shortName),
+      // no longer set here: as it was
+      short: was.short,
       // no colour set and none chosen: unset still
       colour: was.colour === null && colour === "none" ? null : colour,
       main: [main, ...was.main.slice(1)].filter(Boolean),
@@ -175,12 +174,9 @@
   {#if card}
     <div class="grid">
       <label for="project-name">Name</label>
-      <input id="project-name" bind:value={name} use:focus placeholder={folder} autocomplete="off" spellcheck="false" />
-
-      <label for="project-short">Short name</label>
-      <div class="row">
-        <input id="project-short" class="short" bind:value={short} maxlength={SHORT} placeholder={`e.g. ${initials(name.trim() || folder)}`} autocomplete="off" spellcheck="false" />
-        <span class="hint">on the project's tile in place of its name, when set</span>
+      <div class="column">
+        <input id="project-name" bind:value={name} use:focus placeholder={folder} autocomplete="off" spellcheck="false" />
+        <span class="hint">in place of the folder's name, on the project's tile and wherever the project is named</span>
       </div>
 
       <span class="label">Colour</span>
