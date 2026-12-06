@@ -26,6 +26,7 @@
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { onMount } from "svelte";
   import type { Node } from "./types";
+  import { FILE_ICONS, fileIcon } from "./fileIcons";
 
   let {
     root,
@@ -245,16 +246,18 @@
     return dir.replace(/^\/Users\/[^/]+/, "~");
   }
 
-  /** A file's name and its extension (with its dot; none for a name without one, or only a leading one). */
-  function split(name: string): [string, string] {
-    const dot = name.lastIndexOf(".");
-    return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ""];
-  }
 </script>
 
 {#snippet chevron(open: boolean)}
   <svg class="chevron" class:open viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
     <path d="M4 2.25 7.75 6 4 9.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+{/snippet}
+
+<!-- a file's icon: its kind's (fileIcons.ts, Lucide's), outlined in the muted grey of the folders' icons, as large -->
+{#snippet iconOf(name: string)}
+  <svg class="glyph file-glyph" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {@html FILE_ICONS[fileIcon(name)]}
   </svg>
 {/snippet}
 
@@ -284,6 +287,7 @@
 {#snippet nameRow()}
   {#if naming}
     <div class="item naming">
+      <span class="icon">{@render iconOf("new.md")}</span>
       <input
         bind:value={naming.name}
         use:focusName
@@ -342,9 +346,9 @@
         aria-disabled={node.missing}
         title={node.missing ? `${node.path}: not found` : node.path}
       >
-        <!-- no icon: the name at the start of the row, as a folder's icon is; its extension in the colour of its kind -->
+        <span class="icon">{@render iconOf(node.name)}</span>
         {#if from}{@render linkIcon()}{/if}
-        <span class="name file"><span class="stem">{split(node.name)[0]}</span><span class="ext {node.kind}">{split(node.name)[1]}</span></span>
+        <span class="name">{node.name}</span>
         {#if from}<span class="from">{from}</span>{/if}
         {#if badge?.(node)}{@const mark = badge(node)!}<span class="badge" title={mark.title}>{mark.label}</span>{/if}
       </button>
@@ -518,35 +522,5 @@
     font-size: 10px;
     font-weight: 600;
     line-height: 1.4;
-  }
-  /* a file's name: what comes before its extension cut short first, the extension in the colour of its kind
-     (another kind's: muted) */
-  .name.file {
-    display: flex;
-    min-width: 0;
-  }
-  .stem {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .ext {
-    flex: none;
-    color: var(--muted);
-  }
-  .ext.pdf {
-    color: #d9534f;
-  }
-  .ext.markdown {
-    color: #4a83e0;
-  }
-  .ext.bib {
-    color: #2fa071;
-  }
-  .ext.latex {
-    color: #3a9e9e;
-  }
-  .ext.image {
-    color: #b06aac;
   }
 </style>
