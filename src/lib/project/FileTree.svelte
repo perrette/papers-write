@@ -260,6 +260,14 @@
   </svg>
 {/snippet}
 
+<!-- a file: a page with its corner turned, in the colour of its kind, as large as a folder's icon -->
+{#snippet fileIcon()}
+  <svg class="glyph" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+    <path d="M4 1.75h5.25L12.75 5.25v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1z" fill="currentColor" opacity="0.85" />
+    <path d="M9.25 1.75v2.5a1 1 0 0 0 1 1h2.5" fill="none" stroke="var(--sidebar, #fff)" stroke-width="1" opacity="0.7" />
+  </svg>
+{/snippet}
+
 {#snippet folderIcon()}
   <svg class="glyph" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
     <path
@@ -286,7 +294,7 @@
 {#snippet nameRow()}
   {#if naming}
     <div class="item naming">
-      <span class="kind markdown">MD</span>
+      <span class="icon kind markdown">{@render fileIcon()}</span>
       <input
         bind:value={naming.name}
         use:focusName
@@ -345,7 +353,7 @@
         aria-disabled={node.missing}
         title={node.missing ? `${node.path}: not found` : node.path}
       >
-        <span class="kind {node.kind}">{LABELS[node.kind]}</span>
+        <span class="icon kind {node.kind}" title={LABELS[node.kind] || undefined}>{@render fileIcon()}</span>
         {#if from}{@render linkIcon()}{/if}
         <span class="name">{node.name}</span>
         {#if from}<span class="from">{from}</span>{/if}
@@ -446,10 +454,10 @@
     -webkit-user-select: text;
     user-select: text;
   }
-  /* a folder's icon, as wide as a file's kind: the names line up */
+  /* a folder's or a file's icon, the same size: the names line up */
   .icon {
     flex: none;
-    width: 26px;
+    width: 16px;
     display: flex;
     justify-content: center;
   }
@@ -462,7 +470,7 @@
     position: absolute;
     top: 0;
     bottom: 2px;
-    left: calc(8px + 13px + (var(--depth) - 1) * 14px - 0.5px);
+    left: calc(8px + 8px + (var(--depth) - 1) * 14px - 0.5px);
     border-left: 1px solid var(--line);
     pointer-events: none;
   }
@@ -521,32 +529,26 @@
     font-weight: 600;
     line-height: 1.4;
   }
+  /* a file's kind: the colour of its page (another kind's grey) */
   .kind {
-    flex: none;
-    width: 26px;
-    font: 600 8.5px/1 -apple-system, sans-serif;
-    padding: 3px 0;
-    border-radius: 3px;
-    text-align: center;
-    color: #fff;
-    background: #9a9aa2;
+    color: #9a9aa2;
   }
-  .kind:empty {
-    background: none;
+  .kind .glyph {
+    color: inherit;
   }
   .kind.pdf {
-    background: #d04545;
+    color: #d04545;
   }
   .kind.markdown {
-    background: #4a76d6;
+    color: #4a76d6;
   }
   .kind.bib {
-    background: #2f9e6e;
+    color: #2f9e6e;
   }
   .kind.latex {
-    background: #3d8c8c;
+    color: #3d8c8c;
   }
   .kind.image {
-    background: #a0659e;
+    color: #a0659e;
   }
 </style>
