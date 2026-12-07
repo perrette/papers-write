@@ -52,6 +52,12 @@ pub fn new_note(app: AppHandle, window: Webview, title: String) -> Result<(), St
     crate::documents::open_file(&app, &path)
 }
 
+/// Which notes app keeps the folder `root`, if one does (the new project card offers a folder of notes then).
+#[tauri::command]
+pub fn kept_by(root: String) -> Option<&'static str> {
+    notes::kept_by(std::path::Path::new(&root))
+}
+
 /// A project's notes file: its path, and its name as the pane shows it (its path in the project).
 #[derive(Serialize)]
 pub struct ProjectNotes {

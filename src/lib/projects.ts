@@ -31,7 +31,7 @@ export type Manifest = {
 };
 
 /** mirrors projects::Card */
-export type Card = { root: string; manifest: Manifest; documents: string[] };
+export type Card = { root: string; defined: boolean; manifest: Manifest; documents: string[] };
 
 /** mirrors projects::Bar: the project of the window's document (none: no bar), and the tiles */
 export type Bar = { current: { root: string; name: string; colour: Colour } | null; tiles: Tile[] };

@@ -7,7 +7,8 @@
   // or hides the sidebar; a right-click its menu. It is asked again on `projects-changed`, when the window gets the
   // focus, when the tab shows another file and when the page says (`loadBarLater`). Unless Settings ▸ Window says not to, a
   // strip in the project's colour is down the window's left edge. Project Settings… (⇧⌘I, `project-info`) is a card over the window
-  // (ProjectCard).
+  // (ProjectCard); so is the card of a new project, asked for when File ▸ Open Project… chose a folder without
+  // write.toml (`asking-project`).
   //
   // The sidebar (Sidebar: the files of the project or of the file's folder, the outline, the search of the project) is
   // shown and hidden by a click on the project's tile and View ▸ Show Sidebar (⌥⌘S, `sidebar`); View ▸ Show Outline
@@ -75,6 +76,8 @@
   let barTimer: ReturnType<typeof setTimeout> | undefined;
   /** the folder of the project whose info card is shown */
   let carding = $state<string | null>(null);
+  /** the folder opened as a project that has no write.toml yet, whose card asks what to write in one */
+  let asking = $state<string | null>(null);
   /** the project's colour down the window's left edge (Settings ▸ Window) */
   let colourEdge = $state(true);
   /** what the tiles say (Settings ▸ Window ▸ Project tiles) */
@@ -202,8 +205,13 @@
     else onsay("Not in a project: File ▸ Open Project… makes a folder one");
   }
 
+  async function askProject() {
+    asking = await invoke<string | null>("asking_project");
+  }
+
   function closeCard() {
     carding = null;
+    asking = null;
     onfocus?.();
   }
 
@@ -219,6 +227,7 @@
         if (names !== tileNames) void loadBar();
         [colourEdge, barMode, tileNames] = [s.project_colour_edge ?? true, s.project_bar ?? "shown", names];
       })];
+    askProject();
     window.addEventListener("focus", loadBar);
     // ⌃+ where + is a key of its own (Italian, German): the menu's Zoom In is ⌃= (⌃⇧0 there), so said here; where
     // the menu took the key the page does not see it
@@ -231,6 +240,7 @@
     window.addEventListener("keydown", plus);
     const unlisten = [
       listen("projects-changed", loadBar),
+      listen("asking-project", askProject),
       listen("project-info", projectInfo),
       listen("switch-project", () => (switching = true)),
       listen("outline", toggleOutline),
@@ -325,7 +335,9 @@
   </ProjectFrame>
 </div>
 {#if switching}<SwitchProject onclose={() => ((switching = false), onfocus?.())} />{/if}
-{#if carding}
+{#if asking}
+  {#key asking}<ProjectCard root={asking} onclose={closeCard} />{/key}
+{:else if carding}
   {#key carding}<ProjectCard root={carding} onclose={closeCard} />{/key}
 {/if}
 
