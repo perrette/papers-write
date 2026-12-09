@@ -252,8 +252,17 @@ pub fn project_list(app: AppHandle, window: Webview) -> Vec<Offered> {
         let at = offered.iter().position(|o| !o.open).unwrap_or(offered.len());
         offered.insert(at, loose);
     }
+    // what this window switched from last first, the loose files too (they are no project opened recently)
+    let from = SWITCHED_FROM.lock().unwrap().get(window.label()).cloned();
+    if let Some(i) = from.and_then(|from| offered.iter().position(|o| o.root == from && !o.current)) {
+        let last = offered.remove(i);
+        offered.insert(0, last);
+    }
     offered
 }
+
+/// What each window (by label) switched from last with `switch_project`: a project's folder, "" for the loose files.
+static SWITCHED_FROM: std::sync::LazyLock<Mutex<HashMap<String, String>>> = std::sync::LazyLock::new(Default::default);
 
 /// The most projects opened recently, not open, in the list of the sidebar's head.
 const MENU_RECENT: usize = 5;
@@ -338,7 +347,12 @@ pub async fn project_bar(app: AppHandle, window: Webview) -> Bar {
 /// A tile clicked: the window that shows the project brought forward, else the window in front switched to it
 /// (tabs.rs: its tabs as left, or as saved, else its main document).
 #[tauri::command]
-pub fn switch_project(app: AppHandle, root: String) -> Result<(), String> {
+pub fn switch_project(app: AppHandle, window: Webview, root: String) -> Result<(), String> {
+    // what the window shows now, kept for Switch Project to offer first (back and forth between two)
+    let from = crate::tabs::project_of_page(&app, window.label()).map(|r| s(&r)).or_else(|| crate::tabs::has_loose(&app, window.label()).then(String::new));
+    if let Some(from) = from.filter(|from| *from != root) {
+        SWITCHED_FROM.lock().unwrap().insert(window.label().to_string(), from);
+    }
     // the loose files' tile
     if root.is_empty() {
         return if crate::tabs::show_loose(&app) { Ok(()) } else { Err("No loose files in this window".into()) };

@@ -318,7 +318,7 @@
     <button
       onclick={oncomment}
       disabled={!reviewing}
-      title={reviewing ? keys("Add Comment on the selection (⌥⌘M)") : "Save the document to comment on it"}
+      title={reviewing ? keys("Add Comment on the selection, or the word at the cursor (⌥⌘M)") : "Save the document to comment on it"}
       aria-label="Add Comment">{@render icon("comment")}</button
     >
     <button
